@@ -1,5 +1,8 @@
 import { Input } from "@auth-plattform/ui/components/input"
-import { FieldError } from "@auth-plattform/ui/components/field"
+import {
+  FieldDescription,
+  FieldError,
+} from "@auth-plattform/ui/components/field"
 import { useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { z } from "zod"
@@ -27,8 +30,7 @@ const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
     const result = createClientSchema.safeParse({
       client_name: formData.get("client_name")?.toString() ?? "",
       redirect_uri: formData.get("redirect_uri")?.toString() ?? "",
-      post_logout_redirect_uri:
-        formData.get("post_logout_redirect_uri")?.toString() ?? "",
+      homepage_url: formData.get("homepage_url")?.toString() ?? "",
     })
 
     if (!result.success) {
@@ -37,7 +39,7 @@ const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
       setErrors({
         client_name: fieldErrors.client_name?.[0],
         redirect_uri: fieldErrors.redirect_uri?.[0],
-        post_logout_redirect_uri: fieldErrors.post_logout_redirect_uri?.[0],
+        homepage_url: fieldErrors.homepage_url?.[0],
       })
       return
     }
@@ -87,27 +89,27 @@ const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
         )}
       </div>
       <div className="flex flex-col gap-2">
-        <label htmlFor="post_logout_redirect_uri">
-          Post-logout Redirect URL{" "}
-          <span className="text-muted-foreground">(optional)</span>
+        <label htmlFor="homepage_url">
+          Homepage URL <span className="text-muted-foreground">(optional)</span>
         </label>
         <Input
           type="text"
-          id="post_logout_redirect_uri"
-          name="post_logout_redirect_uri"
-          placeholder="Enter the URL users return to after logging out"
+          id="homepage_url"
+          name="homepage_url"
+          placeholder="Enter the start page of the application"
           className="rounded border p-2"
-          aria-invalid={errors.post_logout_redirect_uri ? true : undefined}
+          aria-invalid={errors.homepage_url ? true : undefined}
           aria-describedby={
-            errors.post_logout_redirect_uri
-              ? "post_logout_redirect_uri-error"
-              : undefined
+            errors.homepage_url
+              ? "homepage_url-error"
+              : "homepage_url-description"
           }
         />
-        {errors.post_logout_redirect_uri && (
-          <FieldError id="post_logout_redirect_uri-error">
-            {errors.post_logout_redirect_uri}
-          </FieldError>
+        <FieldDescription id="homepage_url-description">
+          Users return to this URL after logging out.
+        </FieldDescription>
+        {errors.homepage_url && (
+          <FieldError id="homepage_url-error">{errors.homepage_url}</FieldError>
         )}
       </div>
       {error && !hasFieldErrors && <FieldError>{error}</FieldError>}
