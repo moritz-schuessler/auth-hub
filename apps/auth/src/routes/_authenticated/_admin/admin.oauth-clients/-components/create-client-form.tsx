@@ -89,9 +89,7 @@ const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
         )}
       </div>
       <div className="flex flex-col gap-2">
-        <label htmlFor="homepage_url">
-          Homepage URL <span className="text-muted-foreground">(optional)</span>
-        </label>
+        <label htmlFor="homepage_url">Homepage URL</label>
         <Input
           type="text"
           id="homepage_url"
