@@ -42,16 +42,21 @@ const listApplications = createServerFn({ method: "GET" }).handler(async () => {
     }
   }
 
-  const clients = await db
+  const rows = await db
     .select({
       clientId: oauthClient.clientId,
       name: oauthClient.name,
-      uri: oauthClient.uri,
+      postLogoutRedirectUris: oauthClient.postLogoutRedirectUris,
       icon: oauthClient.icon,
       disabled: oauthClient.disabled,
     })
     .from(oauthClient)
     .orderBy(asc(oauthClient.name))
+
+  const clients = rows.map(({ postLogoutRedirectUris, ...client }) => ({
+    ...client,
+    homepageUrl: postLogoutRedirectUris?.[0] ?? null,
+  }))
 
   const used = clients
     .flatMap((client) => {

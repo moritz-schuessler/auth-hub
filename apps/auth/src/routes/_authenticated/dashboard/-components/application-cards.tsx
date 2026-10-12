@@ -10,7 +10,7 @@ import { cn } from "@auth-plattform/ui/lib/utils"
 interface Application {
   clientId: string
   name: string | null
-  uri: string | null
+  homepageUrl: string | null
   icon: string | null
   disabled: boolean | null
   lastActiveAt: Date | null
@@ -84,9 +84,9 @@ const ApplicationCards = ({
     <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {applications.map((application) => (
         <li key={application.clientId}>
-          {application.uri ? (
+          {application.homepageUrl ? (
             <a
-              href={application.uri}
+              href={application.homepageUrl}
               target="_blank"
               rel="noreferrer"
               className="group/application block h-full rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
