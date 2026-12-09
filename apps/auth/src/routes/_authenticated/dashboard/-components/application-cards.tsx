@@ -53,10 +53,8 @@ const ApplicationCard = ({ application }: { application: Application }) => {
           </div>
         )}
         <div className="flex min-w-0 flex-col gap-0.5">
-          <div className="flex items-center gap-2">
-            <CardTitle className="truncate" title={name}>
-              {name}
-            </CardTitle>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <CardTitle className="min-w-0 wrap-anywhere">{name}</CardTitle>
             {application.disabled && (
               <Badge variant="secondary">Disabled</Badge>
             )}
