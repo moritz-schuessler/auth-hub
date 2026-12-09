@@ -22,7 +22,10 @@ const AccountEmailForm = ({ user }: AccountEmailFormProps) => {
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    mutation.mutate({ newEmail: trimmedEmail })
+    mutation.mutate(
+      { newEmail: trimmedEmail },
+      { onSuccess: () => setEmail(trimmedEmail.toLowerCase()) }
+    )
   }
 
   return (
@@ -48,6 +51,9 @@ const AccountEmailForm = ({ user }: AccountEmailFormProps) => {
           </Button>
         </div>
         {mutation.isError && <FieldError>{mutation.error.message}</FieldError>}
+        {mutation.isSuccess && isUnchanged && (
+          <p className="text-sm text-muted-foreground">Saved.</p>
+        )}
       </Field>
     </form>
   )
