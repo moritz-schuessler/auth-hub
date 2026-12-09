@@ -38,8 +38,8 @@ function RouteComponent() {
       <h1 className="text-2xl">Account</h1>
       <section className="flex flex-col gap-3">
         <h2 className="text-lg">General</h2>
-        <AccountNameForm user={user} />
-        <AccountEmailForm user={user} />
+        <AccountNameForm key={user.name} user={user} />
+        <AccountEmailForm key={user.email} user={user} />
       </section>
       <Separator />
       <section className="flex flex-col gap-3">
