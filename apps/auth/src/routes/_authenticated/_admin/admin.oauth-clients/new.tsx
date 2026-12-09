@@ -16,6 +16,7 @@ function RouteComponent() {
       <h1 className="text-2xl">Register OAuth‑Application</h1>
       <CreateClientForm
         onSubmit={mutation.mutate}
+        isPending={mutation.isPending || mutation.isSuccess}
         error={
           mutation.isError
             ? `The client could not be created: ${mutation.error.message}`

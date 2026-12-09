@@ -14,12 +14,17 @@ interface CreateClientFormProps {
     data: CreateClientInput,
     options: { onSuccess: () => void }
   ) => void
+  isPending: boolean
   error?: string | null
 }
 
 type FieldErrors = Partial<Record<keyof CreateClientInput, string>>
 
-const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
+const CreateClientForm = ({
+  onSubmit,
+  isPending,
+  error,
+}: CreateClientFormProps) => {
   const navigate = useNavigate()
   const [errors, setErrors] = useState<FieldErrors>({})
   const hasFieldErrors = Object.values(errors).some(Boolean)
@@ -113,7 +118,8 @@ const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
       {error && !hasFieldErrors && <FieldError>{error}</FieldError>}
       <button
         type="submit"
-        className="hover:bg-primary-dark rounded bg-primary px-4 py-2 text-white"
+        disabled={isPending}
+        className="hover:bg-primary-dark rounded bg-primary px-4 py-2 text-white disabled:pointer-events-none disabled:opacity-50"
       >
         Create OAuth‑Application
       </button>
