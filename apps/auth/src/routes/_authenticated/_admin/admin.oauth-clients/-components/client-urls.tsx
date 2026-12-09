@@ -10,7 +10,6 @@ import CopyButton from "./copy-button"
 
 interface ClientUrlsProps {
   clientId: string
-  field: "redirect_uris" | "post_logout_redirect_uris"
   urls: Array<string>
   title: string
   label: string
@@ -19,7 +18,6 @@ interface ClientUrlsProps {
 
 const ClientUrls = ({
   clientId,
-  field,
   urls,
   title,
   label,
@@ -35,7 +33,7 @@ const ClientUrls = ({
 
   const updateUrls = (nextUrls: Array<string>, onSuccess?: () => void) => {
     mutation.mutate(
-      { client_id: clientId, update: { [field]: nextUrls } },
+      { client_id: clientId, update: { redirect_uris: nextUrls } },
       { onSuccess }
     )
   }
@@ -111,7 +109,7 @@ const ClientUrls = ({
               <div className="flex items-center gap-2">
                 <Input
                   type="url"
-                  name={field}
+                  name="redirect_uris"
                   aria-label={`New ${label}`}
                   placeholder={placeholder}
                   autoFocus

@@ -54,7 +54,11 @@ const createClientSchema = z.object({
     .trim()
     .min(1, "Enter a redirect URL.")
     .superRefine(validateUrl),
-  post_logout_redirect_uri: z.string().trim().superRefine(validateUrl),
+  homepage_url: z
+    .string()
+    .trim()
+    .min(1, "Enter a homepage URL.")
+    .superRefine(validateUrl),
 })
 
 type CreateClientInput = z.infer<typeof createClientSchema>
