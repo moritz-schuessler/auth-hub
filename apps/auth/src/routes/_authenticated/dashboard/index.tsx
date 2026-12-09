@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
-import { asc, eq, max } from "drizzle-orm"
+import { asc, eq, max, sql } from "drizzle-orm"
 import { Separator } from "@auth-plattform/ui/components/separator"
 import ApplicationCards from "./-components/application-cards"
 import { requireSession } from "@/lib/auth/server/guards"
@@ -51,7 +51,7 @@ const listApplications = createServerFn({ method: "GET" }).handler(async () => {
       disabled: oauthClient.disabled,
     })
     .from(oauthClient)
-    .orderBy(asc(oauthClient.name))
+    .orderBy(asc(sql`lower(${oauthClient.name})`))
 
   const clients = rows.map(({ postLogoutRedirectUris, ...client }) => ({
     ...client,
