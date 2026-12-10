@@ -28,10 +28,10 @@ const ClientNameForm = ({ client }: ClientNameFormProps) => {
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    mutation.mutate({
-      client_id: client.client_id,
-      update: { client_name: trimmedName },
-    })
+    mutation.mutate(
+      { client_id: client.client_id, update: { client_name: trimmedName } },
+      { onSuccess: () => setName(trimmedName) }
+    )
   }
 
   return (
@@ -61,6 +61,9 @@ const ClientNameForm = ({ client }: ClientNameFormProps) => {
         </div>
         {nameError && <FieldError>{nameError}</FieldError>}
         {mutation.isError && <FieldError>{mutation.error.message}</FieldError>}
+        {mutation.isSuccess && isUnchanged && (
+          <p className="text-sm text-muted-foreground">Saved.</p>
+        )}
       </Field>
     </form>
   )

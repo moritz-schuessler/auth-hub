@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query"
+import { isRedirect, useRouter } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { getRequestHeaders } from "@tanstack/react-start/server"
 import { createClientSchema } from "../-schemas/create-client"
@@ -33,6 +34,7 @@ const createOAuthClient = createServerFn({ method: "POST" })
 
 const useCreateClient = () => {
   const { setClientSecret } = useClientSecret()
+  const router = useRouter()
 
   return useMutation({
     mutationFn: async (data: CreateClientInput) => {
@@ -44,6 +46,13 @@ const useCreateClient = () => {
       if (client_secret) {
         setClientSecret({ reason: "created", ...client, client_secret })
       }
+    },
+    onError: async (error) => {
+      if (!isRedirect(error)) {
+        return
+      }
+
+      await router.navigate(router.resolveRedirect(error).options)
     },
     gcTime: 0,
   })

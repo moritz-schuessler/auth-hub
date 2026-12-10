@@ -1,8 +1,11 @@
-import { Input } from "@auth-plattform/ui/components/input"
+import { Button } from "@auth-plattform/ui/components/button"
 import {
+  Field,
   FieldDescription,
   FieldError,
+  FieldLabel,
 } from "@auth-plattform/ui/components/field"
+import { Input } from "@auth-plattform/ui/components/input"
 import { useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { z } from "zod"
@@ -14,12 +17,17 @@ interface CreateClientFormProps {
     data: CreateClientInput,
     options: { onSuccess: () => void }
   ) => void
+  isPending: boolean
   error?: string | null
 }
 
 type FieldErrors = Partial<Record<keyof CreateClientInput, string>>
 
-const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
+const CreateClientForm = ({
+  onSubmit,
+  isPending,
+  error,
+}: CreateClientFormProps) => {
   const navigate = useNavigate()
   const [errors, setErrors] = useState<FieldErrors>({})
   const hasFieldErrors = Object.values(errors).some(Boolean)
@@ -54,14 +62,13 @@ const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
 
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="client_name">Application Name</label>
+      <Field>
+        <FieldLabel htmlFor="client_name">Application Name</FieldLabel>
         <Input
           type="text"
           id="client_name"
           name="client_name"
           placeholder="Enter client name"
-          className="rounded border p-2"
           aria-invalid={errors.client_name ? true : undefined}
           aria-describedby={
             errors.client_name ? "client_name-error" : undefined
@@ -70,15 +77,14 @@ const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
         {errors.client_name && (
           <FieldError id="client_name-error">{errors.client_name}</FieldError>
         )}
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="redirect_uri">Redirect URL</label>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="redirect_uri">Redirect URL</FieldLabel>
         <Input
           type="text"
           id="redirect_uri"
           name="redirect_uri"
           placeholder="Enter redirect URL"
-          className="rounded border p-2"
           aria-invalid={errors.redirect_uri ? true : undefined}
           aria-describedby={
             errors.redirect_uri ? "redirect_uri-error" : undefined
@@ -87,15 +93,14 @@ const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
         {errors.redirect_uri && (
           <FieldError id="redirect_uri-error">{errors.redirect_uri}</FieldError>
         )}
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="homepage_url">Homepage URL</label>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="homepage_url">Homepage URL</FieldLabel>
         <Input
           type="text"
           id="homepage_url"
           name="homepage_url"
           placeholder="Enter the start page of the application"
-          className="rounded border p-2"
           aria-invalid={errors.homepage_url ? true : undefined}
           aria-describedby={
             errors.homepage_url
@@ -109,14 +114,11 @@ const CreateClientForm = ({ onSubmit, error }: CreateClientFormProps) => {
         {errors.homepage_url && (
           <FieldError id="homepage_url-error">{errors.homepage_url}</FieldError>
         )}
-      </div>
+      </Field>
       {error && !hasFieldErrors && <FieldError>{error}</FieldError>}
-      <button
-        type="submit"
-        className="hover:bg-primary-dark rounded bg-primary px-4 py-2 text-white"
-      >
+      <Button type="submit" className="self-start" disabled={isPending}>
         Create OAuth‑Application
-      </button>
+      </Button>
     </form>
   )
 }
