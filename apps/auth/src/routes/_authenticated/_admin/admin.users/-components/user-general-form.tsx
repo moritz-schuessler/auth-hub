@@ -24,10 +24,15 @@ const UserGeneralForm = ({ user }: UserGeneralFormProps) => {
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    mutation.mutate({
-      userId: user.id,
-      data: { name: trimmedName, email: trimmedEmail },
-    })
+    mutation.mutate(
+      { userId: user.id, data: { name: trimmedName, email: trimmedEmail } },
+      {
+        onSuccess: (updatedUser) => {
+          setName(updatedUser.name)
+          setEmail(updatedUser.email)
+        },
+      }
+    )
   }
 
   return (
@@ -54,13 +59,18 @@ const UserGeneralForm = ({ user }: UserGeneralFormProps) => {
         />
         {mutation.isError && <FieldError>{mutation.error.message}</FieldError>}
       </Field>
-      <Button
-        type="submit"
-        className="w-20 self-start"
-        disabled={!trimmedEmail || isUnchanged || mutation.isPending}
-      >
-        Save
-      </Button>
+      <div className="flex items-center gap-3">
+        <Button
+          type="submit"
+          className="w-20"
+          disabled={!trimmedEmail || isUnchanged || mutation.isPending}
+        >
+          Save
+        </Button>
+        {mutation.isSuccess && isUnchanged && (
+          <p className="text-sm text-muted-foreground">Saved.</p>
+        )}
+      </div>
     </form>
   )
 }

@@ -25,10 +25,13 @@ const ClientHomepageForm = ({ client }: ClientHomepageFormProps) => {
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    mutation.mutate({
-      client_id: client.client_id,
-      update: { post_logout_redirect_uris: [trimmedUrl] },
-    })
+    mutation.mutate(
+      {
+        client_id: client.client_id,
+        update: { post_logout_redirect_uris: [trimmedUrl] },
+      },
+      { onSuccess: () => setUrl(trimmedUrl) }
+    )
   }
 
   return (
@@ -62,6 +65,9 @@ const ClientHomepageForm = ({ client }: ClientHomepageFormProps) => {
         </FieldDescription>
         {urlError && <FieldError>{urlError}</FieldError>}
         {mutation.isError && <FieldError>{mutation.error.message}</FieldError>}
+        {mutation.isSuccess && isUnchanged && (
+          <p className="text-sm text-muted-foreground">Saved.</p>
+        )}
       </Field>
     </form>
   )
