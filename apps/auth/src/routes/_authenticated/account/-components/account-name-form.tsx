@@ -22,7 +22,10 @@ const AccountNameForm = ({ user }: AccountNameFormProps) => {
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    mutation.mutate({ name: trimmedName })
+    mutation.mutate(
+      { name: trimmedName },
+      { onSuccess: () => setName(trimmedName) }
+    )
   }
 
   return (
@@ -47,6 +50,9 @@ const AccountNameForm = ({ user }: AccountNameFormProps) => {
           </Button>
         </div>
         {mutation.isError && <FieldError>{mutation.error.message}</FieldError>}
+        {mutation.isSuccess && isUnchanged && (
+          <p className="text-sm text-muted-foreground">Saved.</p>
+        )}
       </Field>
     </form>
   )
