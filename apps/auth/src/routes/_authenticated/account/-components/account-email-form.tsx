@@ -24,7 +24,7 @@ const AccountEmailForm = ({ user }: AccountEmailFormProps) => {
 
     mutation.mutate(
       { newEmail: trimmedEmail },
-      { onSuccess: () => setEmail(trimmedEmail.toLowerCase()) }
+      { onSuccess: () => setEmail(user.email) }
     )
   }
 
@@ -51,8 +51,11 @@ const AccountEmailForm = ({ user }: AccountEmailFormProps) => {
           </Button>
         </div>
         {mutation.isError && <FieldError>{mutation.error.message}</FieldError>}
-        {mutation.isSuccess && isUnchanged && (
-          <p className="text-sm text-muted-foreground">Saved.</p>
+        {mutation.isSuccess && (
+          <p className="text-sm text-muted-foreground">
+            We sent a confirmation link to {mutation.variables.newEmail}. Your
+            email changes once you open it.
+          </p>
         )}
       </Field>
     </form>
