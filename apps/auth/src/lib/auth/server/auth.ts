@@ -8,6 +8,11 @@ import { tanstackStartCookies } from "better-auth/tanstack-start"
 import db from "../../../data/db"
 import sendEmail from "../../email/send-email"
 import verifyEmailTemplate from "../../email/templates/verify-email"
+import {
+  clearPendingEmailOnEmailChange,
+  rejectStaleEmailChange,
+  storePendingEmail,
+} from "./pending-email"
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -23,12 +28,30 @@ export const auth = betterAuth({
     },
   },
   user: {
+    additionalFields: {
+      pendingEmail: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+    },
     changeEmail: {
       enabled: true,
     },
     deleteUser: {
       enabled: true,
     },
+  },
+  databaseHooks: {
+    user: {
+      update: {
+        before: clearPendingEmailOnEmailChange,
+      },
+    },
+  },
+  hooks: {
+    before: rejectStaleEmailChange,
+    after: storePendingEmail,
   },
   disabledPaths: ["/token"],
   plugins: [
