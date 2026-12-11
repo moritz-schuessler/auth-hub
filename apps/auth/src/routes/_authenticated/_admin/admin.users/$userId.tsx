@@ -2,14 +2,17 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { getRequestHeaders } from "@tanstack/react-start/server"
 import { and, asc, eq } from "drizzle-orm"
+import { z } from "zod"
 import { Badge } from "@auth-plattform/ui/components/badge"
 import { Button } from "@auth-plattform/ui/components/button"
 import { Separator } from "@auth-plattform/ui/components/separator"
 import UserDangerZone from "./-components/user-danger-zone"
+import UserInvitation from "./-components/user-invitation"
 import UserGeneralForm from "./-components/user-general-form"
 import UserOAuthClients from "./-components/user-oauth-clients"
 import UserRole from "./-components/user-role"
 import { auth } from "@/lib/auth/server/auth"
+import { findInvitationState } from "@/lib/auth/server/invitation"
 import db from "@/data/db"
 import { account, oauthClient } from "@/data/schema"
 
@@ -38,6 +41,8 @@ const getUser = createServerFn({ method: "GET" })
         )
         .limit(1)
 
+      const invited = credentialAccounts.length === 0
+
       return {
         id: user.id,
         name: user.name,
@@ -46,7 +51,8 @@ const getUser = createServerFn({ method: "GET" })
         banned: user.banned ?? false,
         banReason: user.banReason ?? null,
         banExpires: user.banExpires ?? null,
-        invited: credentialAccounts.length === 0,
+        invited,
+        invitation: invited ? await findInvitationState(user.id) : null,
         oauthClients,
       }
     } catch {
@@ -57,6 +63,9 @@ const getUser = createServerFn({ method: "GET" })
 export const Route = createFileRoute(
   "/_authenticated/_admin/admin/users/$userId"
 )({
+  validateSearch: z.object({
+    invitationFailed: z.boolean().optional().catch(undefined),
+  }),
   loader: async ({ params }) => {
     const user = await getUser({ data: params.userId })
 
@@ -72,6 +81,7 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { user } = Route.useLoaderData()
   const { user: currentUser } = Route.useRouteContext()
+  const { invitationFailed } = Route.useSearch()
 
   return (
     <main className="flex w-full flex-col gap-6 overflow-y-auto p-4">
@@ -91,6 +101,19 @@ function RouteComponent() {
           {user.invited && <Badge variant="outline">Invited</Badge>}
         </div>
       </div>
+      {user.invitation && (
+        <>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg">Invitation</h2>
+            <UserInvitation
+              userId={user.id}
+              invitation={user.invitation}
+              initialSendFailed={invitationFailed ?? false}
+            />
+          </section>
+          <Separator />
+        </>
+      )}
       <section className="flex flex-col gap-3">
         <h2 className="text-lg">General</h2>
         <UserGeneralForm key={user.id} user={user} />

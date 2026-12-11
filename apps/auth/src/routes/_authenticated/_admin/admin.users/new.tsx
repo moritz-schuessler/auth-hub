@@ -26,10 +26,11 @@ function RouteComponent() {
       <CreateUserForm
         onSubmit={(data) =>
           mutation.mutate(data, {
-            onSuccess: ({ user }) =>
+            onSuccess: ({ user, invitationSent }) =>
               navigate({
                 to: "/admin/users/$userId",
                 params: { userId: user.id },
+                search: { invitationFailed: !invitationSent || undefined },
               }),
           })
         }

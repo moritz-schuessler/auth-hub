@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query"
 import useEnsureAdmin from "../../-hooks/use-ensure-admin"
+import { sendInvitation } from "./use-send-invitation"
 import type { CreateUserInput } from "../-schemas/create-user"
 import { authClient } from "@/lib/auth/client/auth-client"
 
@@ -15,7 +16,14 @@ const useCreateUser = () => {
         throw new Error(response.error.message || "Create user failed")
       }
 
-      return response.data
+      const invitationSent = await sendInvitation({
+        data: { userId: response.data.user.id },
+      }).then(
+        () => true,
+        () => false
+      )
+
+      return { ...response.data, invitationSent }
     },
   })
 }

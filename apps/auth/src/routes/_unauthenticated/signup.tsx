@@ -6,6 +6,7 @@ import { z } from "zod"
 
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -16,9 +17,40 @@ import { cn } from "@auth-plattform/ui/lib/utils"
 
 import { authClient } from "@/lib/auth/client/auth-client"
 import { auth } from "@/lib/auth/server/auth"
+import {
+  consumeInvitation,
+  resolveInvitation,
+  revokeInvitations,
+} from "@/lib/auth/server/invitation"
+
+const tokenSchema = z.string().min(1).max(200)
+
+const searchSchema = z.object({
+  token: tokenSchema.optional().catch(undefined),
+})
+
+const invalidInvitationMessage =
+  "This invitation link is invalid or has expired. Ask your administrator for a new one."
+
+const getInvitation = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ token: tokenSchema.optional() }))
+  .handler(async ({ data }) => {
+    const invitation = data.token ? await resolveInvitation(data.token) : null
+
+    if (!invitation) {
+      return null
+    }
+
+    const context = await auth.$context
+
+    return {
+      email: invitation.email,
+      minPasswordLength: context.password.config.minPasswordLength,
+    }
+  })
 
 const registerSchema = z.object({
-  email: z.string().trim().toLowerCase().pipe(z.email()),
+  token: tokenSchema,
   password: z.string(),
 })
 
@@ -40,37 +72,49 @@ const register = createServerFn({ method: "POST" })
       )
     }
 
-    const password = await context.password.hash(data.password)
-    const found = await context.internalAdapter.findUserByEmail(data.email, {
-      includeAccounts: true,
-    })
+    const invitation = await resolveInvitation(data.token)
 
-    if (
-      !found ||
-      found.accounts.some((account) => account.providerId === "credential")
-    ) {
-      throw new Error("This email can't be used to create an account.")
+    if (!invitation) {
+      throw new Error(invalidInvitationMessage)
+    }
+
+    const password = await context.password.hash(data.password)
+
+    if ((await consumeInvitation(data.token)) !== invitation.userId) {
+      throw new Error(invalidInvitationMessage)
     }
 
     await context.internalAdapter.linkAccount({
-      userId: found.user.id,
-      accountId: found.user.id,
+      userId: invitation.userId,
+      accountId: invitation.userId,
       providerId: "credential",
       password,
     })
+    await context.internalAdapter.updateUser(invitation.userId, {
+      emailVerified: true,
+    })
+    await revokeInvitations(invitation.userId)
+
+    return { email: invitation.email }
   })
 
 export const Route = createFileRoute("/_unauthenticated/signup")({
+  validateSearch: searchSchema,
+  loaderDeps: ({ search }) => ({ token: search.token }),
+  loader: ({ deps }) => getInvitation({ data: { token: deps.token } }),
   component: RouteComponent,
 })
 
 function RouteComponent() {
+  const invitation = Route.useLoaderData()
+  const { token } = Route.useSearch()
+
   const mutation = useMutation({
-    mutationFn: async (data: { email: string; password: string }) => {
-      await register({ data })
+    mutationFn: async (data: { token: string; password: string }) => {
+      const { email } = await register({ data })
 
       const response = await authClient.signIn.email({
-        email: data.email,
+        email,
         password: data.password,
       })
 
@@ -94,48 +138,69 @@ function RouteComponent() {
     (event: React.SubmitEvent<HTMLFormElement>) => {
       event.preventDefault()
       const formData = new FormData(event.currentTarget)
-      const email = formData.get("email")!.toString()
       const password = formData.get("password")!.toString()
 
-      mutation.mutate({ email, password })
+      if (token) {
+        mutation.mutate({ token, password })
+      }
     },
-    []
+    [token]
   )
 
   return (
     <main className="flex w-full flex-col items-center justify-center">
       <div className="flex w-full max-w-[60ch] flex-col gap-6">
         <h1 className="text-2xl">Create an Account</h1>
-        <form
-          className="flex h-full flex-col items-center justify-center gap-6"
-          onSubmit={handleSubmit}
-        >
-          <div className="flex w-full flex-col gap-4">
-            <Field>
-              <FieldGroup className="flex flex-col gap-1">
-                <FieldLabel>Email</FieldLabel>
-                <Input name="email" type="email" required />
-              </FieldGroup>
-            </Field>
-            <Field>
-              <FieldGroup className="flex flex-col gap-1">
-                <FieldLabel>Password</FieldLabel>
-                <Input name="password" type="password" required />
-              </FieldGroup>
-            </Field>
-            {mutation.isError && (
-              <FieldError>{mutation.error.message}</FieldError>
-            )}
-          </div>
-          <Button
-            type="submit"
-            variant="default"
-            className="flex w-full"
-            disabled={mutation.isPending}
+        {invitation ? (
+          <form
+            className="flex h-full flex-col items-center justify-center gap-6"
+            onSubmit={handleSubmit}
           >
-            Sign Up
-          </Button>
-        </form>
+            <div className="flex w-full flex-col gap-4">
+              <Field>
+                <FieldGroup className="flex flex-col gap-1">
+                  <FieldLabel>Email</FieldLabel>
+                  <Input
+                    name="email"
+                    type="email"
+                    value={invitation.email}
+                    readOnly
+                  />
+                </FieldGroup>
+              </Field>
+              <Field>
+                <FieldGroup className="flex flex-col gap-1">
+                  <FieldLabel>Password</FieldLabel>
+                  <Input
+                    name="password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={invitation.minPasswordLength}
+                    required
+                  />
+                  <FieldDescription>
+                    Use at least {invitation.minPasswordLength} characters.
+                  </FieldDescription>
+                </FieldGroup>
+              </Field>
+              {mutation.isError && (
+                <FieldError>{mutation.error.message}</FieldError>
+              )}
+            </div>
+            <Button
+              type="submit"
+              variant="default"
+              className="flex w-full"
+              disabled={mutation.isPending}
+            >
+              Sign Up
+            </Button>
+          </form>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {invalidInvitationMessage}
+          </p>
+        )}
         <div className="flex items-center justify-center gap-2 text-center text-sm text-muted-foreground">
           Already have an account?
           <a

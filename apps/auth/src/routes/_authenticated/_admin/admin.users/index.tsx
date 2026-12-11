@@ -7,6 +7,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Button } from "@auth-plattform/ui/components/button"
 import UserTable from "./-components/user-table"
 import { auth } from "@/lib/auth/server/auth"
+import { findPendingInvitationUserIds } from "@/lib/auth/server/invitation"
 import db from "@/data/db"
 import { account, oauthClient } from "@/data/schema"
 
@@ -37,6 +38,8 @@ const listUsers = createServerFn({ method: "GET" }).handler(async () => {
     credentialAccounts.map(({ userId }) => userId)
   )
 
+  const pendingInvitationUserIds = await findPendingInvitationUserIds(userIds)
+
   const oauthClients =
     users.length > 0
       ? await db
@@ -54,6 +57,9 @@ const listUsers = createServerFn({ method: "GET" }).handler(async () => {
     users: users.map((user) => ({
       ...user,
       invited: !registeredUserIds.has(user.id),
+      invitationExpired:
+        !registeredUserIds.has(user.id) &&
+        !pendingInvitationUserIds.has(user.id),
       oauthClients: oauthClients
         .filter((client) => client.userId === user.id)
         .map(({ clientId, name }) => ({ clientId, name })),
