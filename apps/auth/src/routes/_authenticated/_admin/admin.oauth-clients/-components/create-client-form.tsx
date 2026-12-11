@@ -34,6 +34,11 @@ const CreateClientForm = ({
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
+
+    if (isPending) {
+      return
+    }
+
     const formData = new FormData(event.currentTarget)
     const result = createClientSchema.safeParse({
       client_name: formData.get("client_name")?.toString() ?? "",
