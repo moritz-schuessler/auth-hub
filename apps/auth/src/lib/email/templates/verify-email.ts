@@ -1,11 +1,5 @@
+import escapeHtml from "./escape-html"
 import type { EmailContent } from "../send-email"
-
-const escapeHtml = (value: string) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
 
 const verifyEmailTemplate = ({ url }: { url: string }): EmailContent => {
   const safeUrl = escapeHtml(url)
