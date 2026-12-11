@@ -74,6 +74,15 @@ function RouteComponent() {
                 <Input name="password" type="password" required />
               </FieldGroup>
             </Field>
+            <a
+              href="/forgot-password"
+              className={cn(
+                buttonVariants({ variant: "link", size: "sm" }),
+                "self-end p-0"
+              )}
+            >
+              Forgot password?
+            </a>
           </div>
           <Button type="submit" variant="default" className="flex w-full">
             Login

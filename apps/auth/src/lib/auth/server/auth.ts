@@ -7,6 +7,7 @@ import { tanstackStartCookies } from "better-auth/tanstack-start"
 
 import db from "../../../data/db"
 import sendEmail from "../../email/send-email"
+import resetPasswordTemplate from "../../email/templates/reset-password"
 import verifyEmailTemplate from "../../email/templates/verify-email"
 import {
   clearPendingEmailOnEmailChange,
@@ -22,6 +23,10 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({ to: user.email, ...resetPasswordTemplate({ url }) })
+    },
   },
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {
