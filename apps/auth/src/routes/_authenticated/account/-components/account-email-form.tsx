@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useNavigate } from "@tanstack/react-router"
 import { Button } from "@auth-plattform/ui/components/button"
 import {
   Field,
@@ -6,15 +7,35 @@ import {
   FieldLabel,
 } from "@auth-plattform/ui/components/field"
 import { Input } from "@auth-plattform/ui/components/input"
+import useCancelEmailChange from "../-hooks/use-cancel-email-change"
 import useChangeEmail from "../-hooks/use-change-email"
 
 interface AccountEmailFormProps {
-  user: { email: string }
+  user: { email: string; pendingEmail?: string | null }
+  linkError?: string
 }
 
-const AccountEmailForm = ({ user }: AccountEmailFormProps) => {
+const getLinkErrorMessage = (code: string) => {
+  if (code === "TOKEN_EXPIRED") {
+    return "This confirmation link has expired. Request the change again."
+  }
+
+  return "This confirmation link is no longer valid. Your email has not changed."
+}
+
+const AccountEmailForm = ({ user, linkError }: AccountEmailFormProps) => {
   const [email, setEmail] = useState(user.email)
+  const navigate = useNavigate()
   const mutation = useChangeEmail()
+  const cancelMutation = useCancelEmailChange()
+
+  const clearLinkError = async () => {
+    if (!linkError) {
+      return
+    }
+
+    await navigate({ to: "/account", search: {}, replace: true })
+  }
 
   const trimmedEmail = email.trim()
   const isUnchanged = trimmedEmail.toLowerCase() === user.email
@@ -24,7 +45,12 @@ const AccountEmailForm = ({ user }: AccountEmailFormProps) => {
 
     mutation.mutate(
       { newEmail: trimmedEmail },
-      { onSuccess: () => setEmail(trimmedEmail.toLowerCase()) }
+      {
+        onSuccess: async () => {
+          setEmail(user.email)
+          await clearLinkError()
+        },
+      }
     )
   }
 
@@ -51,8 +77,28 @@ const AccountEmailForm = ({ user }: AccountEmailFormProps) => {
           </Button>
         </div>
         {mutation.isError && <FieldError>{mutation.error.message}</FieldError>}
-        {mutation.isSuccess && isUnchanged && (
-          <p className="text-sm text-muted-foreground">Saved.</p>
+        {linkError && <FieldError>{getLinkErrorMessage(linkError)}</FieldError>}
+        {user.pendingEmail && (
+          <div className="flex items-center gap-3">
+            <p className="text-sm text-muted-foreground">
+              Pending: {user.pendingEmail}. Open the link we sent there to
+              confirm.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={cancelMutation.isPending}
+              onClick={() =>
+                cancelMutation.mutate(undefined, { onSuccess: clearLinkError })
+              }
+            >
+              Cancel
+            </Button>
+          </div>
+        )}
+        {cancelMutation.isError && (
+          <FieldError>{cancelMutation.error.message}</FieldError>
         )}
       </Field>
     </form>

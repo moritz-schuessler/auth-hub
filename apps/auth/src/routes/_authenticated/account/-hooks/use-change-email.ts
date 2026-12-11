@@ -7,16 +7,13 @@ const useChangeEmail = () => {
 
   return useMutation({
     mutationFn: async (data: { newEmail: string }) => {
-      const response = await authClient.changeEmail(data)
+      const response = await authClient.changeEmail({
+        ...data,
+        callbackURL: "/account",
+      })
 
       if (response.error) {
         throw new Error(response.error.message || "Change email failed")
-      }
-
-      const session = await authClient.getSession()
-
-      if (session.data?.user.email !== data.newEmail.toLowerCase()) {
-        throw new Error("This email can't be used")
       }
 
       return response.data

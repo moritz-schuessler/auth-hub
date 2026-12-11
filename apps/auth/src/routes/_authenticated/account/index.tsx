@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { asc, eq } from "drizzle-orm"
+import { z } from "zod"
 import { Separator } from "@auth-plattform/ui/components/separator"
 import AccountDangerZone from "./-components/account-danger-zone"
 import AccountEmailForm from "./-components/account-email-form"
@@ -22,7 +23,12 @@ const listOwnOAuthClients = createServerFn({ method: "GET" }).handler(
   }
 )
 
+const accountSearchSchema = z.object({
+  error: z.string().optional().catch(undefined),
+})
+
 export const Route = createFileRoute("/_authenticated/account/")({
+  validateSearch: accountSearchSchema,
   loader: async () => {
     return { oauthClients: await listOwnOAuthClients() }
   },
@@ -32,6 +38,7 @@ export const Route = createFileRoute("/_authenticated/account/")({
 function RouteComponent() {
   const { user } = Route.useRouteContext()
   const { oauthClients } = Route.useLoaderData()
+  const { error } = Route.useSearch()
 
   return (
     <main className="flex w-full flex-col gap-6 overflow-y-auto p-4">
@@ -39,7 +46,7 @@ function RouteComponent() {
       <section className="flex flex-col gap-3">
         <h2 className="text-lg">General</h2>
         <AccountNameForm user={user} />
-        <AccountEmailForm user={user} />
+        <AccountEmailForm user={user} linkError={error} />
       </section>
       <Separator />
       <section className="flex flex-col gap-3">
