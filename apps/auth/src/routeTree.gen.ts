@@ -14,7 +14,9 @@ import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as UnauthenticatedSignupRouteImport } from './routes/_unauthenticated/signup'
+import { Route as UnauthenticatedResetPasswordRouteImport } from './routes/_unauthenticated/reset-password'
 import { Route as UnauthenticatedLoginRouteImport } from './routes/_unauthenticated/login'
+import { Route as UnauthenticatedForgotPasswordRouteImport } from './routes/_unauthenticated/forgot-password'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedAccountIndexRouteImport } from './routes/_authenticated/account/index'
@@ -50,11 +52,23 @@ const UnauthenticatedSignupRoute = UnauthenticatedSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => UnauthenticatedRouteRoute,
 } as any)
+const UnauthenticatedResetPasswordRoute =
+  UnauthenticatedResetPasswordRouteImport.update({
+    id: '/reset-password',
+    path: '/reset-password',
+    getParentRoute: () => UnauthenticatedRouteRoute,
+  } as any)
 const UnauthenticatedLoginRoute = UnauthenticatedLoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => UnauthenticatedRouteRoute,
 } as any)
+const UnauthenticatedForgotPasswordRoute =
+  UnauthenticatedForgotPasswordRouteImport.update({
+    id: '/forgot-password',
+    path: '/forgot-password',
+    getParentRoute: () => UnauthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/_admin',
   getParentRoute: () => AuthenticatedRouteRoute,
@@ -127,7 +141,9 @@ const apiDotwellKnownOauthAuthorizationServerApiAuthRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
+  '/forgot-password': typeof UnauthenticatedForgotPasswordRoute
   '/login': typeof UnauthenticatedLoginRoute
+  '/reset-password': typeof UnauthenticatedResetPasswordRoute
   '/signup': typeof UnauthenticatedSignupRoute
   '/account/': typeof AuthenticatedAccountIndexRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -143,7 +159,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
+  '/forgot-password': typeof UnauthenticatedForgotPasswordRoute
   '/login': typeof UnauthenticatedLoginRoute
+  '/reset-password': typeof UnauthenticatedResetPasswordRoute
   '/signup': typeof UnauthenticatedSignupRoute
   '/account': typeof AuthenticatedAccountIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
@@ -162,7 +180,9 @@ export interface FileRoutesById {
   '/_public': typeof PublicRouteRouteWithChildren
   '/_unauthenticated': typeof UnauthenticatedRouteRouteWithChildren
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/_unauthenticated/forgot-password': typeof UnauthenticatedForgotPasswordRoute
   '/_unauthenticated/login': typeof UnauthenticatedLoginRoute
+  '/_unauthenticated/reset-password': typeof UnauthenticatedResetPasswordRoute
   '/_unauthenticated/signup': typeof UnauthenticatedSignupRoute
   '/_public/': typeof PublicIndexRoute
   '/_authenticated/account/': typeof AuthenticatedAccountIndexRoute
@@ -181,7 +201,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/forgot-password'
     | '/login'
+    | '/reset-password'
     | '/signup'
     | '/account/'
     | '/dashboard/'
@@ -197,7 +219,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/forgot-password'
     | '/login'
+    | '/reset-password'
     | '/signup'
     | '/account'
     | '/dashboard'
@@ -215,7 +239,9 @@ export interface FileRouteTypes {
     | '/_public'
     | '/_unauthenticated'
     | '/_authenticated/_admin'
+    | '/_unauthenticated/forgot-password'
     | '/_unauthenticated/login'
+    | '/_unauthenticated/reset-password'
     | '/_unauthenticated/signup'
     | '/_public/'
     | '/_authenticated/account/'
@@ -276,11 +302,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnauthenticatedSignupRouteImport
       parentRoute: typeof UnauthenticatedRouteRoute
     }
+    '/_unauthenticated/reset-password': {
+      id: '/_unauthenticated/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof UnauthenticatedResetPasswordRouteImport
+      parentRoute: typeof UnauthenticatedRouteRoute
+    }
     '/_unauthenticated/login': {
       id: '/_unauthenticated/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof UnauthenticatedLoginRouteImport
+      parentRoute: typeof UnauthenticatedRouteRoute
+    }
+    '/_unauthenticated/forgot-password': {
+      id: '/_unauthenticated/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof UnauthenticatedForgotPasswordRouteImport
       parentRoute: typeof UnauthenticatedRouteRoute
     }
     '/_authenticated/_admin': {
@@ -442,12 +482,16 @@ const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
 )
 
 interface UnauthenticatedRouteRouteChildren {
+  UnauthenticatedForgotPasswordRoute: typeof UnauthenticatedForgotPasswordRoute
   UnauthenticatedLoginRoute: typeof UnauthenticatedLoginRoute
+  UnauthenticatedResetPasswordRoute: typeof UnauthenticatedResetPasswordRoute
   UnauthenticatedSignupRoute: typeof UnauthenticatedSignupRoute
 }
 
 const UnauthenticatedRouteRouteChildren: UnauthenticatedRouteRouteChildren = {
+  UnauthenticatedForgotPasswordRoute: UnauthenticatedForgotPasswordRoute,
   UnauthenticatedLoginRoute: UnauthenticatedLoginRoute,
+  UnauthenticatedResetPasswordRoute: UnauthenticatedResetPasswordRoute,
   UnauthenticatedSignupRoute: UnauthenticatedSignupRoute,
 }
 
