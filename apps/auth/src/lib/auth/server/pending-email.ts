@@ -5,8 +5,11 @@ import {
 } from "better-auth/api"
 import { eq } from "drizzle-orm"
 import { z } from "zod"
+import sendEmail from "../../email/send-email"
+import emailChangedTemplate from "../../email/templates/email-changed"
 import db from "../../../data/db"
 import { user } from "../../../data/schema"
+import type { GenericEndpointContext } from "better-auth"
 
 const changeEmailBodySchema = z.object({ newEmail: z.email() })
 
@@ -17,8 +20,8 @@ const emailChangeTokenSchema = z.object({
   updateTo: z.email(),
 })
 
-// The signature is not checked here. better-auth verifies the token right
-// after this hook, so a forged payload can only make the request fail.
+// The signature is not checked here. Callers either only reject requests with
+// it or run after better-auth has verified the token and updated the user.
 const readEmailChangeToken = (token: string) => {
   const [, payload] = token.split(".")
 
@@ -51,8 +54,7 @@ const rejectStaleEmailChange = createAuthMiddleware(async (ctx) => {
     return
   }
 
-  const query = verifyEmailQuerySchema.safeParse(ctx.query)
-  const token = query.success ? readEmailChangeToken(query.data.token) : null
+  const token = readVerifyEmailToken(ctx.query)
 
   if (!token) {
     return
@@ -96,7 +98,41 @@ const clearPendingEmailOnEmailChange = (data: Record<string, unknown>) => {
   return Promise.resolve({ data: { ...data, pendingEmail: null } })
 }
 
+const readVerifyEmailToken = (query: unknown) => {
+  const parsed = verifyEmailQuerySchema.safeParse(query)
+
+  return parsed.success ? readEmailChangeToken(parsed.data.token) : null
+}
+
+const notifyPreviousEmail = async (
+  updatedUser: { email: string },
+  ctx: GenericEndpointContext | null
+) => {
+  if (ctx?.path !== "/verify-email") {
+    return
+  }
+
+  const token = readVerifyEmailToken(ctx.query)
+
+  if (!token || token.updateTo !== updatedUser.email) {
+    return
+  }
+
+  try {
+    await sendEmail({
+      to: token.email,
+      ...emailChangedTemplate({ newEmail: updatedUser.email }),
+    })
+  } catch (error) {
+    ctx.context.logger.error(
+      "Sending the email change notice failed",
+      error instanceof Error ? error.name : "UnknownError"
+    )
+  }
+}
+
 export {
+  notifyPreviousEmail,
   rejectStaleEmailChange,
   storePendingEmail,
   clearPendingEmailOnEmailChange,

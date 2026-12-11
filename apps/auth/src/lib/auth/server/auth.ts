@@ -10,6 +10,7 @@ import sendEmail from "../../email/send-email"
 import verifyEmailTemplate from "../../email/templates/verify-email"
 import {
   clearPendingEmailOnEmailChange,
+  notifyPreviousEmail,
   rejectStaleEmailChange,
   storePendingEmail,
 } from "./pending-email"
@@ -46,6 +47,7 @@ export const auth = betterAuth({
     user: {
       update: {
         before: clearPendingEmailOnEmailChange,
+        after: notifyPreviousEmail,
       },
     },
   },
