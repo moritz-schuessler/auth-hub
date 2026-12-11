@@ -40,6 +40,7 @@ interface User {
   role?: string
   banned: boolean | null
   invited: boolean
+  invitationExpired: boolean
   createdAt: Date
   oauthClients: Array<{ clientId: string; name: string | null }>
 }
@@ -140,6 +141,10 @@ const UserTable = ({ users, currentUserId }: UserTableProps) => {
       cell: ({ row }) => {
         if (row.original.banned) {
           return <Badge variant="destructive">Banned</Badge>
+        }
+
+        if (row.original.invitationExpired) {
+          return <Badge variant="outline">Invitation expired</Badge>
         }
 
         if (row.original.invited) {
